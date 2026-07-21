@@ -64,5 +64,23 @@ class AnthropicClient:
 
         # 👇 Then we'll process the response here
 
-        return response.content[0].text
-        app_logger.success("Claude response received")
+        try:
+            response = self.client.messages.create(**request)
+
+            app_logger.success("Claude response received")
+
+            return response.content[0].text
+
+        except APIConnectionError as ex:
+            app_logger.error(f"Connection error: {ex}")
+            raise
+
+        except APIStatusError as ex:
+            app_logger.error(
+                f"Anthropic returned an API error " f"(Status {ex.status_code}): {ex}"
+            )
+            raise
+
+        except Exception as ex:
+            app_logger.exception(f"Unexpected error: {ex}")
+            raise
