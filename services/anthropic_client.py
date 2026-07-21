@@ -11,9 +11,13 @@ with Claude through this client.
 from anthropic import Anthropic
 from anthropic import APIConnectionError
 from anthropic import APIStatusError
+import time
 
 from config.settings import settings
 from config.logging_config import app_logger
+
+MAX_RETRIES = 3
+BASE_RETRY_DELAY = 1
 
 
 class AnthropicClient:
@@ -60,6 +64,53 @@ class AnthropicClient:
         if system_prompt:
             request["system"] = system_prompt
 
+        for attempt in range(MAX_RETRIES):
+            try:
+                app_logger.info(
+                    f"Sending request to Claude (Attempt {attempt + 1}/{MAX_RETRIES})..."
+                )
+
+                response = self.client.messages.create(**request)
+
+                text_parts = []
+
+                for block in response.content:
+                    if hasattr(block, "text"):
+                        text_parts.append(block.text)
+
+                app_logger.success("Claude response received")
+
+                return "\n".join(text_parts)
+
+            except APIConnectionError as ex:
+                app_logger.warning(
+                    f"Connection error (Attempt {attempt + 1}/{MAX_RETRIES}): {ex}"
+                )
+
+                if attempt < MAX_RETRIES - 1:
+                    delay = BASE_RETRY_DELAY * (2**attempt)
+                    app_logger.info(f"Retrying in {delay} second(s)...")
+                    time.sleep(delay)
+                    continue
+
+                app_logger.error("Maximum retry attempts reached.")
+                raise
+
+            except APIStatusError as ex:
+                app_logger.error(
+                    f"Anthropic returned an API error "
+                    f"(Status {ex.status_code}): {ex}"
+                )
+                raise
+
+            except Exception as ex:
+                app_logger.exception(f"Unexpected error: {ex}")
+            raise
+        raise RuntimeError("Unexpected execution path reached.")
+
+        """ if system_prompt:
+            request["system"] = system_prompt
+
         response = self.client.messages.create(**request)
 
         # 👇 Then we'll process the response here
@@ -91,4 +142,4 @@ class AnthropicClient:
 
         except Exception as ex:
             app_logger.exception(f"Unexpected error: {ex}")
-            raise
+            raise """
