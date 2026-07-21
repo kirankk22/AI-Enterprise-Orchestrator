@@ -1,4 +1,4 @@
-from config.config_manager import ConfigurationManager
+"""from config.config_manager import ConfigurationManager
 from config.logging_config import app_logger
 from config.settings import settings
 
@@ -14,6 +14,21 @@ def main():
         return
 
     app_logger.success("Application started successfully.")
+
+
+if __name__ == "__main__":
+    main()"""
+
+from services.anthropic_client import AnthropicClient
+
+
+def main():
+    client = AnthropicClient()
+
+    client.connect()
+    response = client.ask(prompt="Say hello in one sentence.")
+
+    print(response)
 
 
 if __name__ == "__main__":
