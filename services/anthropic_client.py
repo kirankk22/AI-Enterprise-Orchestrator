@@ -69,7 +69,15 @@ class AnthropicClient:
 
             app_logger.success("Claude response received")
 
-            return response.content[0].text
+            text_parts = []
+
+            for block in response.content:
+                if hasattr(block, "text"):
+                    text_parts.append(block.text)
+
+            app_logger.success("Claude response received")
+
+            return "\n".join(text_parts)
 
         except APIConnectionError as ex:
             app_logger.error(f"Connection error: {ex}")
