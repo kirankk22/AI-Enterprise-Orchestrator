@@ -32,7 +32,9 @@ class AnthropicClient:
 
     def connect(self):
         app_logger.info("Connecting to Anthropic...")
-        self.client = Anthropic(api_key=settings.anthropic_api_key)
+        self.client = Anthropic(
+            api_key=settings.anthropic_api_key, timeout=settings.anthropic_timeout
+        )
         app_logger.success("Connected Successfully")
 
     def ask(

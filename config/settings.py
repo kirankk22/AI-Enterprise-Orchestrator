@@ -3,6 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     anthropic_api_key: str = ""
+    anthropic_timeout: float = 30.0
 
     app_name: str = "AI Enterprise Orchestrator"
 
